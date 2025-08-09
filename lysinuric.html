@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت نارسایی پروتئینی لیزینوریک (LPI)</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jalali-moment@3.3.1/dist/jalali-moment.browser.min.js"></script>
+    <style>
+        @import url('https://v1.fontapi.ir/css/Vazir');
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazir', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff, #e6e9ff);
+            color: #1e2a44;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: #1a3c6d;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            width: 100%;
+        }
+
+        button {
+            padding: 10px;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+            margin-bottom: 15px;
+        }
+
+        .reset-button, .edit-button {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            margin: 5px 0;
+            width: 48%;
+        }
+
+        .chart-container {
+            margin-top: 15px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .chart-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 1000;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-fullscreen canvas {
+            max-width: 100%;
+            max-height: 70%;
+        }
+
+        .chart-fullscreen .back-button {
+            align-self: flex-start;
+        }
+
+        canvas {
+            max-width: 100%;
+            margin: 8px 0;
+        }
+
+        .danger-list {
+            background: #fef2f2;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .danger-list ul {
+            list-style-type: disc;
+            padding-right: 15px;
+        }
+
+        .danger-list li {
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #ecfdf5;
+            font-size: 14px;
+            color: #1a3c6d;
+        }
+
+        .device-id {
+            text-align: center;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 8px;
+            text-align: right;
+            border: 1px solid #d1d5db;
+        }
+
+        .history-table th {
+            background: #e6f3fa;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(135deg, #6ab4ff, #1a73e8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            justify-content: space-between;
+        }
+
+        .food-management {
+            margin-top: 15px;
+        }
+
+        /* تنظیم برای موبایل */
+        @media (max-width: 600px) {
+            body {
+                font-size: 12px;
+            }
+            h1, h2 {
+                font-size: 16px;
+            }
+            button, .tab-button {
+                font-size: 12px;
+                padding: 8px;
+            }
+            .input-group label {
+                font-size: 12px;
+            }
+            .input-group input, .input-group select {
+                font-size: 12px;
+                padding: 8px;
+            }
+            .history-table, .history-table th, .history-table td {
+                font-size: 10px;
+                padding: 6px;
+            }
+            .danger-list li {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-button" onclick="window.location.href='index.html'"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+        <h1><span class="material-icons">healing</span>مدیریت نارسایی پروتئینی لیزینوریک (LPI)</h1>
+        <p class="device-id">شناسه دستگاه: <span id="device-id"></span></p>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('management')"><span class="material-icons">restaurant_menu</span>مدیریت مصرف</button>
+            <button class="tab-button" onclick="openTab('ammonia')"><span class="material-icons">bloodtype</span>مدیریت آمونیاک</button>
+            <button class="tab-button" onclick="openTab('medication')"><span class="material-icons">medication</span>مدیریت دارو</button>
+            <button class="tab-button" onclick="openTab('history')"><span class="material-icons">history</span>تاریخچه</button>
+            <button class="tab-button" onclick="openTab('food-management')"><span class="material-icons">fastfood</span>مدیریت مواد غذایی</button>
+        </div>
+
+        <!-- بخش مدیریت مصرف مواد غذایی -->
+        <div id="management" class="tab-content active">
+            <div class="section">
+                <h2><span class="material-icons">restaurant_menu</span>ثبت مصرف مواد غذایی</h2>
+                <div class="input-group">
+                    <label for="food-select"><span class="material-icons">fastfood</span>ماده غذایی:</label>
+                    <select id="food-select"></select>
+                </div>
+                <div class="input-group">
+                    <label for="food-amount"><span class="material-icons">scale</span>مقدار (گرم یا میلی‌لیتر):</label>
+                    <input type="number" id="food-amount" min="0" value="100">
+                </div>
+                <div class="input-group">
+                    <label for="metabolic-condition"><span class="material-icons">healing</span>وضعیت متابولیکی:</label>
+                    <select id="metabolic-condition">
+                        <option value="normal">عادی</option>
+                        <option value="fever">تب</option>
+                        <option value="stress">استرس</option>
+                        <option value="infection">عفونت</option>
+                        <option value="pregnancy">بارداری</option>
+                    </select>
+                </div>
+                <button onclick="addFoodIntake()"><span class="material-icons">add</span>ثبت مصرف</button>
+                <div class="result" id="food-result"></div>
+
+                <!-- نمودارهای دایره‌ای -->
+                <div class="chart-container" id="lysine-chart">
+                    <h2><span class="material-icons">pie_chart</span>مصرف روزانه لیزین</h2>
+                    <button onclick="toggleFullscreen('lysine-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="lysineChartDaily"></canvas>
+                </div>
+                <div class="chart-container" id="arginine-chart">
+                    <h2><span class="material-icons">pie_chart</span>مصرف روزانه آرژینین</h2>
+                    <button onclick="toggleFullscreen('arginine-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="arginineChartDaily"></canvas>
+                </div>
+                <div class="chart-container" id="ornithine-chart">
+                    <h2><span class="material-icons">pie_chart</span>مصرف روزانه اورنیتین</h2>
+                    <button onclick="toggleFullscreen('ornithine-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="ornithineChartDaily"></canvas>
+                </div>
+                <div class="chart-container" id="trend-chart">
+                    <h2><span class="material-icons">bar_chart</span>ترند مصرف هفتگی</h2>
+                    <button onclick="toggleFullscreen('trend-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="aminoChartTrend"></canvas>
+                </div>
+            </div>
+
+            <!-- لیست مواد غذایی خطرناک -->
+            <div class="section danger-list">
+                <h2><span class="material-icons">warning</span>مواد غذایی خطرناک برای LPI</h2>
+                <ul>
+                    <li>گوشت قرمز (گوسفند، گوساله)</li>
+                    <li>مرغ و بوقلمون</li>
+                    <li>ماهی و غذاهای دریایی</li>
+                    <li>تخم‌مرغ</li>
+                    <li>محصولات لبنی (شیر، پنیر، ماست)</li>
+                    <li>آجیل و دانه‌ها (بادام، گردو، تخمه)</li>
+                    <li>حبوبات (نخود، لوبیا، عدس)</li>
+                    <li>محصولات سویا (توفو، شیر سویا)</li>
+                    <li>غلات کامل (گندم، جو، نان معمولی)</li>
+                    <li>شکلات و محصولات کاکائویی</li>
+                    <li>کالباس و سوسیس</li>
+                    <li>جگر و دل و قلوه</li>
+                    <li>میگو و صدف</li>
+                    <li>کنسرو ماهی تن</li>
+                    <li>پنکیک و وافل</li>
+                    <li>بیسکویت و کیک‌های معمولی</li>
+                    <li>پیتزا</li>
+                    <li>سس‌های حاوی پروتئین (سس سویا)</li>
+                    <li>غذاهای آماده و فست‌فود</li>
+                    <li>گوشت‌های فرآوری‌شده</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- بخش مدیریت آمونیاک -->
+        <div id="ammonia" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">bloodtype</span>مدیریت سطح آمونیاک</h2>
+                <div class="input-group">
+                    <label for="ammonia-level"><span class="material-icons">bloodtype</span>سطح آمونیاک خون (میکرومول/لیتر):</label>
+                    <input type="number" id="ammonia-level" min="0" step="0.1">
+                </div>
+                <button onclick="addAmmoniaLevel()"><span class="material-icons">add</span>ثبت سطح آمونیاک</button>
+                <div class="result" id="ammonia-result"></div>
+                <div class="chart-container" id="ammonia-chart">
+                    <h2><span class="material-icons">bar_chart</span>ترند آمونیاک</h2>
+                    <button onclick="toggleFullscreen('ammonia-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="ammoniaChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش مدیریت دارو -->
+        <div id="medication" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">medication</span>مدیریت مصرف دارو</h2>
+                <div class="input-group">
+                    <label for="weight"><span class="material-icons">fitness_center</span>وزن بیمار (کیلوگرم):</label>
+                    <input type="number" id="weight" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="age"><span class="material-icons">cake</span>سن بیمار (سال):</label>
+                    <input type="number" id="age" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="ammonia-level-med"><span class="material-icons">bloodtype</span>سطح آمونیاک خون (میکرومول/لیتر):</label>
+                    <input type="number" id="ammonia-level-med" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="metabolic-condition-med"><span class="material-icons">healing</span>وضعیت متابولیکی:</label>
+                    <select id="metabolic-condition-med">
+                        <option value="normal">عادی</option>
+                        <option value="fever">تب</option>
+                        <option value="stress">استرس</option>
+                        <option value="infection">عفونت</option>
+                        <option value="pregnancy">بارداری</option>
+                    </select>
+                </div>
+                <button onclick="calculateMedication()"><span class="material-icons">calculate</span>محاسبه دوز دارو</button>
+                <div class="result" id="medication-result"></div>
+            </div>
+        </div>
+
+        <!-- بخش تاریخچه -->
+        <div id="history" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">history</span>تاریخچه</h2>
+                <div class="history-controls">
+                    <button class="reset-button" onclick="resetChart('daily')"><span class="material-icons">refresh</span>ریست روزانه</button>
+                    <button class="reset-button" onclick="resetChart('weekly')"><span class="material-icons">refresh</span>ریست هفتگی</button>
+                    <button class="reset-button" onclick="resetChart('monthly')"><span class="material-icons">refresh</span>ریست ماهانه</button>
+                    <button class="edit-button" onclick="resetChart('history')"><span class="material-icons">delete</span>ریست تاریخچه</button>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>تاریخ</th>
+                            <th>نوع</th>
+                            <th>جزئیات</th>
+                            <th>مقدار</th>
+                            <th>وضعیت متابولیکی</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- بخش مدیریت مواد غذایی -->
+        <div id="food-management" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">fastfood</span>مدیریت مواد غذایی</h2>
+                <div class="input-group">
+                    <label for="new-food-name"><span class="material-icons">label</span>نام ماده غذایی:</label>
+                    <input type="text" id="new-food-name" placeholder="مثال: خیار (100 گرم)">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-lysine"><span class="material-icons">science</span>لیزین (میلی‌گرم در 100 گرم):</label>
+                    <input type="number" id="new-food-lysine" min="0" placeholder="مثال: 10">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-arginine"><span class="material-icons">science</span>آرژینین (میلی‌گرم در 100 گرم):</label>
+                    <input type="number" id="new-food-arginine" min="0" placeholder="مثال: 10">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-ornithine"><span class="material-icons">science</span>اورنیتین (میلی‌گرم در 100 گرم):</label>
+                    <input type="number" id="new-food-ornithine" min="0" placeholder="مثال: 10">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-unit"><span class="material-icons">scale</span>واحد اندازه‌گیری:</label>
+                    <select id="new-food-unit">
+                        <option value="gram">گرم</option>
+                        <option value="ml">میلی‌لیتر</option>
+                    </select>
+                </div>
+                <button onclick="addOrUpdateFood()"><span class="material-icons">add</span>اضافه/ویرایش ماده غذایی</button>
+                <div class="result" id="food-management-result"></div>
+                <table class="history-table food-table">
+                    <thead>
+                        <tr>
+                            <th>نام</th>
+                            <th>لیزین (میلی‌گرم)</th>
+                            <th>آرژینین (میلی‌گرم)</th>
+                            <th>اورنیتین (میلی‌گرم)</th>
+                            <th>واحد</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="food-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // دیتابیس مواد غذایی
+        let foodDatabase = JSON.parse(localStorage.getItem('foodDatabase')) || {
+            apple: { name: 'سیب (100 گرم)', lysine: 4, arginine: 3, ornithine: 2, unit: 'gram' },
+            banana: { name: 'موز (100 گرم)', lysine: 10, arginine: 8, ornithine: 5, unit: 'gram' },
+            chicken: { name: 'مرغ پخته (100 گرم)', lysine: 2100, arginine: 1500, ornithine: 1200, unit: 'gram' },
+            milk: { name: 'شیر گاو (100 میلی‌لیتر)', lysine: 250, arginine: 100, ornithine: 80, unit: 'ml' },
+            bread: { name: 'نان سفید (100 گرم)', lysine: 100, arginine: 80, ornithine: 60, unit: 'gram' },
+            rice: { name: 'برنج پخته (100 گرم)', lysine: 80, arginine: 60, ornithine: 50, unit: 'gram' },
+            egg: { name: 'تخم‌مرغ (1 عدد، 50 گرم)', lysine: 350, arginine: 300, ornithine: 250, unit: 'gram' },
+            potato: { name: 'سیب‌زمینی پخته (100 گرم)', lysine: 50, arginine: 40, ornithine: 30, unit: 'gram' },
+            cheese: { name: 'پنیر چدار (100 گرم)', lysine: 800, arginine: 600, ornithine: 500, unit: 'gram' },
+            yogurt: { name: 'ماست (100 گرم)', lysine: 150, arginine: 120, ornithine: 100, unit: 'gram' },
+            beef: { name: 'گوشت گوساله (100 گرم)', lysine: 2200, arginine: 1600, ornithine: 1300, unit: 'gram' },
+            fish: { name: 'ماهی (100 گرم)', lysine: 1800, arginine: 1400, ornithine: 1100, unit: 'gram' },
+            lentil: { name: 'عدس پخته (100 گرم)', lysine: 400, arginine: 300, ornithine: 250, unit: 'gram' },
+            soy: { name: 'شیر سویا (100 میلی‌لیتر)', lysine: 200, arginine: 150, ornithine: 120, unit: 'ml' },
+            almond: { name: 'بادام (100 گرم)', lysine: 600, arginine: 500, ornithine: 400, unit: 'gram' },
+            carrot: { name: 'هویج (100 گرم)', lysine: 20, arginine: 15, ornithine: 10, unit: 'gram' },
+            broccoli: { name: 'بروکلی پخته (100 گرم)', lysine: 60, arginine: 50, ornithine: 40, unit: 'gram' },
+            pasta: { name: 'پاستا پخته (100 گرم)', lysine: 150, arginine: 120, ornithine: 100, unit: 'gram' },
+            chocolate: { name: 'شکلات (100 گرم)', lysine: 300, arginine: 250, ornithine: 200, unit: 'gram' },
+            orange: { name: 'پرتقال (100 گرم)', lysine: 10, arginine: 8, ornithine: 6, unit: 'gram' },
+            cucumber: { name: 'خیار (100 گرم)', lysine: 5, arginine: 4, ornithine: 3, unit: 'gram' },
+            tomato: { name: 'گوجه‌فرنگی (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            lettuce: { name: 'کاهو (100 گرم)', lysine: 25, arginine: 20, ornithine: 15, unit: 'gram' },
+            spinach: { name: 'اسفناج پخته (100 گرم)', lysine: 60, arginine: 50, ornithine: 40, unit: 'gram' },
+            zucchini: { name: 'کدو سبز (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            eggplant: { name: 'بادمجان (100 گرم)', lysine: 20, arginine: 15, ornithine: 12, unit: 'gram' },
+            peas: { name: 'نخود سبز پخته (100 گرم)', lysine: 100, arginine: 80, ornithine: 60, unit: 'gram' },
+            corn: { name: 'ذرت پخته (100 گرم)', lysine: 120, arginine: 100, ornithine: 80, unit: 'gram' },
+            mushroom: { name: 'قارچ (100 گرم)', lysine: 40, arginine: 30, ornithine: 25, unit: 'gram' },
+            onion: { name: 'پیاز (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            garlic: { name: 'سیر (100 گرم)', lysine: 30, arginine: 25, ornithine: 20, unit: 'gram' },
+            bell_pepper: { name: 'فلفل دلمه‌ای (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            cauliflower: { name: 'گل‌کلم پخته (100 گرم)', lysine: 50, arginine: 40, ornithine: 30, unit: 'gram' },
+            cabbage: { name: 'کلم (100 گرم)', lysine: 25, arginine: 20, ornithine: 15, unit: 'gram' },
+            green_bean: { name: 'لوبیا سبز پخته (100 گرم)', lysine: 60, arginine: 50, ornithine: 40, unit: 'gram' },
+            watermelon: { name: 'هندوانه (100 گرم)', lysine: 5, arginine: 4, ornithine: 3, unit: 'gram' },
+            melon: { name: 'خربزه (100 گرم)', lysine: 10, arginine: 8, ornithine: 6, unit: 'gram' },
+            grape: { name: 'انگور (100 گرم)', lysine: 12, arginine: 10, ornithine: 8, unit: 'gram' },
+            strawberry: { name: 'توت‌فرنگی (100 گرم)', lysine: 8, arginine: 7, ornithine: 5, unit: 'gram' },
+            pineapple: { name: 'آناناس (100 گرم)', lysine: 10, arginine: 8, ornithine: 6, unit: 'gram' },
+            mango: { name: 'انبه (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            kiwi: { name: 'کیوی (100 گرم)', lysine: 12, arginine: 10, ornithine: 8, unit: 'gram' },
+            peach: { name: 'هلو (100 گرم)', lysine: 10, arginine: 8, ornithine: 6, unit: 'gram' },
+            pear: { name: 'گلابی (100 گرم)', lysine: 8, arginine: 6, ornithine: 5, unit: 'gram' },
+            cherry: { name: 'گیلاس (100 گرم)', lysine: 12, arginine: 10, ornithine: 8, unit: 'gram' },
+            pomegranate: { name: 'انار (100 گرم)', lysine: 15, arginine: 12, ornithine: 10, unit: 'gram' },
+            avocado: { name: 'آووکادو (100 گرم)', lysine: 25, arginine: 20, ornithine: 15, unit: 'gram' },
+            quinoa: { name: 'کینوا پخته (100 گرم)', lysine: 180, arginine: 150, ornithine: 120, unit: 'gram' },
+            oats: { name: 'جو دوسر پخته (100 گرم)', lysine: 150, arginine: 120, ornithine: 100, unit: 'gram' },
+            barley: { name: 'جو پخته (100 گرم)', lysine: 120, arginine: 100, ornithine: 80, unit: 'gram' },
+            buckwheat: { name: 'گندم سیاه پخته (100 گرم)', lysine: 160, arginine: 130, ornithine: 110, unit: 'gram' },
+            walnut: { name: 'گردو (100 گرم)', lysine: 600, arginine: 500, ornithine: 400, unit: 'gram' },
+            hazelnut: { name: 'فندق (100 گرم)', lysine: 550, arginine: 450, ornithine: 350, unit: 'gram' },
+            pistachio: { name: 'پسته (100 گرم)', lysine: 500, arginine: 400, ornithine: 300, unit: 'gram' },
+            sunflower_seed: { name: 'تخمه آفتابگردان (100 گرم)', lysine: 400, arginine: 350, ornithine: 300, unit: 'gram' },
+            pumpkin_seed: { name: 'تخمه کدو (100 گرم)', lysine: 350, arginine: 300, ornithine: 250, unit: 'gram' },
+            olive_oil: { name: 'روغن زیتون (100 میلی‌لیتر)', lysine: 0, arginine: 0, ornithine: 0, unit: 'ml' },
+            butter: { name: 'کره (100 گرم)', lysine: 60, arginine: 50, ornithine: 40, unit: 'gram' },
+            cream: { name: 'خامه (100 گرم)', lysine: 120, arginine: 100, ornithine: 80, unit: 'gram' },
+            honey: { name: 'عسل (100 گرم)', lysine: 5, arginine: 4, ornithine: 3, unit: 'gram' }
+        };
+
+        // تاثیر شرایط متابولیکی
+        const metabolicConditions = {
+            normal: { multiplier: 1, name: 'عادی' },
+            fever: { multiplier: 1.2, name: 'تب' },
+            stress: { multiplier: 1.15, name: 'استرس' },
+            infection: { multiplier: 1.3, name: 'عفونت' },
+            pregnancy: { multiplier: 1.5, name: 'بارداری' }
+        };
+
+        // ذخیره داده‌ها
+        let intakeData = JSON.parse(localStorage.getItem('lpiIntake')) || [];
+        let ammoniaData = JSON.parse(localStorage.getItem('ammoniaData')) || [];
+        let medicationData = JSON.parse(localStorage.getItem('medicationData')) || [];
+
+        // نمونه‌های نمودارها
+        let chartInstances = {
+            lysine: null,
+            arginine: null,
+            ornithine: null,
+            trend: null,
+            ammonia: null
+        };
+
+        // تولید شناسه دستگاه
+        function generateDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'DEVICE-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('deviceId', deviceId);
+            }
+            document.getElementById('device-id').textContent = deviceId;
+        }
+
+        // باز کردن تب
+        function openTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(button => button.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
+            if (tabId === 'history') updateHistory();
+            if (tabId === 'food-management') updateFoodTable();
+            if (tabId === 'management') {
+                updateFoodSelect();
+                updateCharts();
+            }
+        }
+
+        // به‌روزرسانی لیست مواد غذایی
+        function updateFoodSelect() {
+            const select = document.getElementById('food-select');
+            select.innerHTML = '<option value="none">انتخاب کنید</option>';
+            for (const key in foodDatabase) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = foodDatabase[key].name;
+                select.appendChild(option);
+            }
+        }
+
+        // محاسبه تقریبی آمونیاک بر اساس مواد غذایی
+        function calculateAmmoniaFromFood(lysine, condition) {
+            const multiplier = metabolicConditions[condition].multiplier;
+            const ammoniaBase = ammoniaData
+                .filter(item => item.date === moment().locale('fa').format('jYYYY/jMM/jDD'))
+                .reduce((sum, item) => sum + item.level, 20); // پایه 20 اگر داده‌ای نباشد
+            const ammoniaIncrease = (lysine / 100) * 0.5 * multiplier; // هر 100 میلی‌گرم لیزین = 0.5 میکرومول/لیتر
+            return ammoniaBase + ammoniaIncrease;
+        }
+
+        // ثبت مصرف ماده غذایی
+        function addFoodIntake() {
+            const foodSelect = document.getElementById('food-select').value;
+            const amount = parseFloat(document.getElementById('food-amount').value);
+            const condition = document.getElementById('metabolic-condition').value;
+            const resultDiv = document.getElementById('food-result');
+
+            if (foodSelect === 'none' || isNaN(amount) || amount <= 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً ماده غذایی و مقدار معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const food = foodDatabase[foodSelect];
+            const multiplier = metabolicConditions[condition].multiplier;
+            const lysineAmount = (food.lysine * amount * multiplier) / (food.unit === 'gram' && foodSelect === 'egg' ? 50 : 100);
+            const arginineAmount = (food.arginine * amount * multiplier) / (food.unit === 'gram' && foodSelect === 'egg' ? 50 : 100);
+            const ornithineAmount = (food.ornithine * amount * multiplier) / (food.unit === 'gram' && foodSelect === 'egg' ? 50 : 100);
+            const estimatedAmmonia = calculateAmmoniaFromFood(lysineAmount, condition);
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+
+            intakeData.push({
+                date,
+                type: 'food',
+                food: food.name,
+                amount,
+                lysine: lysineAmount,
+                arginine: arginineAmount,
+                ornithine: ornithineAmount,
+                estimatedAmmonia: estimatedAmmonia,
+                condition: metabolicConditions[condition].name
+            });
+            localStorage.setItem('lpiIntake', JSON.stringify(intakeData));
+
+            let resultHTML = `<p>مصرف ${amount} ${food.unit === 'ml' ? 'میلی‌لیتر' : 'گرم'} ${food.name} (${metabolicConditions[condition].name}) ثبت شد.<br>لیزین: ${lysineAmount.toFixed(2)} میلی‌گرم<br>آرژینین: ${arginineAmount.toFixed(2)} میلی‌گرم<br>اورنیتین: ${ornithineAmount.toFixed(2)} میلی‌گرم<br>آمونیاک تقریبی: ${estimatedAmmonia.toFixed(1)} میکرومول/لیتر</p>`;
+            if (estimatedAmmonia > 50) {
+                resultHTML += `<p style="color: red;">هشدار: سطح آمونیاک تقریبی بالا است! لطفاً آزمایش خون انجام دهید.</p>`;
+            }
+            resultDiv.innerHTML = resultHTML;
+
+            checkWarnings(lysineAmount, arginineAmount, ornithineAmount, estimatedAmmonia);
+            updateCharts();
+            updateHistory();
+        }
+
+        // ثبت سطح آمونیاک
+        function addAmmoniaLevel() {
+            const ammonia = parseFloat(document.getElementById('ammonia-level').value);
+            const resultDiv = document.getElementById('ammonia-result');
+
+            if (isNaN(ammonia) || ammonia < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً مقدار معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+            ammoniaData.push({ date, type: 'ammonia', level: ammonia });
+            localStorage.setItem('ammoniaData', JSON.stringify(ammoniaData));
+
+            resultDiv.innerHTML = `<p>سطح آمونیاک ${ammonia.toFixed(1)} میکرومول/لیتر ثبت شد.</p>`;
+            if (ammonia > 50) {
+                alert('هشدار: سطح آمونیاک خون از حد مجاز (50 میکرومول/لیتر) بیشتر است! لطفاً با پزشک مشورت کنید.');
+            }
+            updateCharts();
+            updateHistory();
+        }
+
+        // محاسبه دوز دارو
+        function calculateMedication() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const ammonia = parseFloat(document.getElementById('ammonia-level-med').value);
+            const condition = document.getElementById('metabolic-condition-med').value;
+            const resultDiv = document.getElementById('medication-result');
+
+            if (isNaN(weight) || weight <= 0 || isNaN(age) || age < 0 || isNaN(ammonia) || ammonia < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً اطلاعات معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const multiplier = metabolicConditions[condition].multiplier;
+
+            // محاسبه دوز سیترولین
+            let citrullineDosePerKg = 150; // دوز پایه: 150 میلی‌گرم/کیلوگرم
+            if (ammonia > 50) citrullineDosePerKg = 200; // افزایش دوز در آمونیاک بالا
+            if (ammonia > 100) citrullineDosePerKg = 300; // حداکثر دوز
+            if (age < 4) citrullineDosePerKg *= 0.8; // کاهش برای کودکان زیر 4 سال
+            citrullineDosePerKg *= multiplier; // تاثیر شرایط متابولیکی
+            const citrullineTotalDose = Math.min(citrullineDosePerKg * weight, 10000); // حداکثر 10 گرم در روز
+
+            // محاسبه دوز سدیم بنزوات
+            let benzoateDosePerKg = ammonia > 100 ? 250 : 0; // فقط در آمونیاک بالا
+            if (ammonia > 150) benzoateDosePerKg = 500; // حداکثر دوز
+            if (age < 2) benzoateDosePerKg *= 0.8; // کاهش برای کودکان زیر 2 سال
+            benzoateDosePerKg *= multiplier; // تاثیر شرایط متابولیکی
+            const benzoateTotalDose = benzoateDosePerKg > 0 ? Math.min(benzoateDosePerKg * weight, 20000) : 0; // حداکثر 20 گرم در روز
+
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+            const medicationEntry = {
+                date,
+                type: 'medication',
+                citrulline: citrullineTotalDose,
+                benzoate: benzoateTotalDose,
+                condition: metabolicConditions[condition].name
+            };
+            medicationData.push(medicationEntry);
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+
+            let resultHTML = `<p><strong>دوز پیشنهادی سیترولین:</strong> ${citrullineTotalDose.toFixed(1)} میلی‌گرم روزانه</p>`;
+            if (benzoateTotalDose > 0) {
+                resultHTML += `<p><strong>دوز پیشنهادی سدیم بنزوات:</strong> ${benzoateTotalDose.toFixed(1)} میلی‌گرم روزانه (تقسیم در 3-4 دوز)</p>`;
+            }
+            resultHTML += `<p><strong>توجه:</strong> دوزها باید تحت نظر پزشک تنظیم شوند.</p>`;
+            if (ammonia > 100) {
+                resultHTML += `<p style="color: red;">هشدار: سطح آمونیاک بسیار بالاست! فوراً با پزشک مشورت کنید.</p>`;
+            }
+            resultDiv.innerHTML = resultHTML;
+
+            updateHistory();
+        }
+
+        // بررسی هشدارها
+        function checkWarnings(lysine, arginine, ornithine, estimatedAmmonia) {
+            const maxLysine = 800;
+            const maxArginine = 600;
+            const maxOrnithine = 500;
+            const dailyLysine = intakeData
+                .filter(item => item.type === 'food' && item.date === moment().locale('fa').format('jYYYY/jMM/jDD'))
+                .reduce((sum, item) => sum + item.lysine, 0);
+            const dailyArginine = intakeData
+                .filter(item => item.type === 'food' && item.date === moment().locale('fa').format('jYYYY/jMM/jDD'))
+                .reduce((sum, item) => sum + item.arginine, 0);
+            const dailyOrnithine = intakeData
+                .filter(item => item.type === 'food' && item.date === moment().locale('fa').format('jYYYY/jMM/jDD'))
+                .reduce((sum, item) => sum + item.ornithine, 0);
+
+            let warnings = [];
+            if (dailyLysine > maxLysine) warnings.push('لیزین از حد مجاز (800 میلی‌گرم) بیشتر شده است.');
+            if (dailyArginine > maxArginine) warnings.push('آرژینین از حد مجاز (600 میلی‌گرم) بیشتر شده است.');
+            if (dailyOrnithine > maxOrnithine) warnings.push('اورنیتین از حد مجاز (500 میلی‌گرم) بیشتر شده است.');
+            if (estimatedAmmonia > 50) warnings.push('سطح آمونیاک تقریبی از حد مجاز (50 میکرومول/لیتر) بیشتر است! لطفاً آزمایش خون انجام دهید.');
+
+            if (warnings.length > 0) {
+                alert('هشدار:\n' + warnings.join('\n'));
+            }
+        }
+
+        // دریافت داده‌های مصرف (تجمعی)
+        function getAminoData(type, period) {
+            const today = moment().locale('fa');
+            const labels = ['مصرف شده', 'باقیمانده'];
+            let limit, dataKey, days, startDate;
+
+            if (type === 'lysine') {
+                limit = 800;
+                dataKey = 'lysine';
+            } else if (type === 'arginine') {
+                limit = 600;
+                dataKey = 'arginine';
+            } else {
+                limit = 500;
+                dataKey = 'ornithine';
+            }
+
+            if (period === 'daily') {
+                days = 1;
+                startDate = today.clone().startOf('jDay');
+            } else if (period === 'weekly') {
+                days = 7;
+                startDate = today.clone().startOf('jWeek');
+            } else {
+                days = 30;
+                startDate = today.clone().startOf('jMonth');
+            }
+
+            const amount = intakeData
+                .filter(item => item.type === 'food' && moment(item.date, 'jYYYY/jMM/jDD').locale('fa').isSameOrAfter(startDate) && moment(item.date, 'jYYYY/jMM/jDD').locale('fa').isSameOrBefore(today))
+                .reduce((sum, item) => sum + item[dataKey], 0);
+
+            return {
+                labels,
+                data: [amount, Math.max(0, limit * days - amount)]
+            };
+        }
+
+        // دریافت داده‌های ترند هفتگی
+        function getWeeklyTrend() {
+            const today = moment().locale('fa');
+            const labels = [];
+            const lysine = [];
+            const arginine = [];
+            const ornithine = [];
+            const ammonia = [];
+            const dayNames = ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = moment(today).subtract(i, 'days');
+                const dateStr = date.format('jYYYY/jMM/jDD');
+                const dayName = dayNames[date.day()];
+                labels.push(`${dayName} ${date.format('jD jMMMM')}`);
+                const dailyData = intakeData
+                    .filter(item => item.type === 'food' && item.date === dateStr);
+                lysine.push(dailyData.reduce((sum, item) => sum + item.lysine, 0));
+                arginine.push(dailyData.reduce((sum, item) => sum + item.arginine, 0));
+                ornithine.push(dailyData.reduce((sum, item) => sum + item.ornithine, 0));
+                ammonia.push(dailyData.reduce((sum, item) => sum + (item.estimatedAmmonia || 0), 0));
+            }
+            return { labels, lysine, arginine, ornithine, ammonia };
+        }
+
+        // دریافت داده‌های آمونیاک
+        function getAmmoniaData() {
+            const today = moment().locale('fa');
+            const labels = [];
+            const ammonia = [];
+            const dayNames = ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = moment(today).subtract(i, 'days');
+                const dateStr = date.format('jYYYY/jMM/jDD');
+                const dayName = dayNames[date.day()];
+                labels.push(`${dayName} ${date.format('jD jMMMM')}`);
+                const dailyAmmonia = ammoniaData
+                    .filter(item => item.date === dateStr)
+                    .reduce((sum, item) => sum + item.level, 0);
+                ammonia.push(dailyAmmonia);
+            }
+            return { labels, ammonia };
+        }
+
+        // به‌روزرسانی نمودارها
+        function updateCharts() {
+            const chartColor = '#34d399';
+            const lysineData = getAminoData('lysine', 'daily');
+            const arginineData = getAminoData('arginine', 'daily');
+            const ornithineData = getAminoData('ornithine', 'daily');
+            const trendData = getWeeklyTrend();
+            const ammoniaData = getAmmoniaData();
+
+            // پاک کردن نمونه‌های قبلی
+            if (chartInstances.lysine) chartInstances.lysine.destroy();
+            if (chartInstances.arginine) chartInstances.arginine.destroy();
+            if (chartInstances.ornithine) chartInstances.ornithine.destroy();
+            if (chartInstances.trend) chartInstances.trend.destroy();
+            if (chartInstances.ammonia) chartInstances.ammonia.destroy();
+
+            // نمودار لیزین
+            const lysineCtx = document.getElementById('lysineChartDaily').getContext('2d');
+            chartInstances.lysine = new Chart(lysineCtx, {
+                type: 'pie',
+                data: {
+                    labels: lysineData.labels,
+                    datasets: [{
+                        data: lysineData.data,
+                        backgroundColor: [chartColor, '#e5e7eb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'مصرف روزانه لیزین نسبت به حد مجاز (800 میلی‌گرم)' } }
+                }
+            });
+
+            // نمودار آرژینین
+            const arginineCtx = document.getElementById('arginineChartDaily').getContext('2d');
+            chartInstances.arginine = new Chart(arginineCtx, {
+                type: 'pie',
+                data: {
+                    labels: arginineData.labels,
+                    datasets: [{
+                        data: arginineData.data,
+                        backgroundColor: [chartColor, '#e5e7eb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'مصرف روزانه آرژینین نسبت به حد مجاز (600 میلی‌گرم)' } }
+                }
+            });
+
+            // نمودار اورنیتین
+            const ornithineCtx = document.getElementById('ornithineChartDaily').getContext('2d');
+            chartInstances.ornithine = new Chart(ornithineCtx, {
+                type: 'pie',
+                data: {
+                    labels: ornithineData.labels,
+                    datasets: [{
+                        data: ornithineData.data,
+                        backgroundColor: [chartColor, '#e5e7eb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'مصرف روزانه اورنیتین نسبت به حد مجاز (500 میلی‌گرم)' } }
+                }
+            });
+
+            // نمودار ترند
+            const trendCtx = document.getElementById('aminoChartTrend').getContext('2d');
+            chartInstances.trend = new Chart(trendCtx, {
+                type: 'bar',
+                data: {
+                    labels: trendData.labels,
+                    datasets: [
+                        {
+                            label: 'لیزین (میلی‌گرم)',
+                            data: trendData.lysine,
+                            backgroundColor: chartColor
+                        },
+                        {
+                            label: 'آرژینین (میلی‌گرم)',
+                            data: trendData.arginine,
+                            backgroundColor: '#ff6b6b'
+                        },
+                        {
+                            label: 'اورنیتین (میلی‌گرم)',
+                            data: trendData.ornithine,
+                            backgroundColor: '#f59e0b'
+                        },
+                        {
+                            label: 'آمونیاک تقریبی (میکرومول/لیتر)',
+                            data: trendData.ammonia,
+                            backgroundColor: '#9ca3af',
+                            type: 'line',
+                            yAxisID: 'ammonia'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'ترند مصرف هفتگی' } },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'میلی‌گرم' } },
+                        ammonia: { position: 'right', beginAtZero: true, title: { display: true, text: 'میکرومول/لیتر' } }
+                    }
+                }
+            });
+
+            // نمودار آمونیاک
+            const ammoniaCtx = document.getElementById('ammoniaChart').getContext('2d');
+            chartInstances.ammonia = new Chart(ammoniaCtx, {
+                type: 'line',
+                data: {
+                    labels: ammoniaData.labels,
+                    datasets: [{
+                        label: 'سطح آمونیاک (میکرومول/لیتر)',
+                        data: ammoniaData.ammonia,
+                        borderColor: chartColor,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'ترند سطح آمونیاک' } },
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'میکرومول/لیتر' } } }
+                }
+            });
+        }
+
+        // ریست نمودارها
+        function resetChart(period) {
+            const today = moment().locale('fa');
+            let startDate;
+            if (period === 'daily') {
+                startDate = today.clone().startOf('jDay');
+            } else if (period === 'weekly') {
+                startDate = today.clone().startOf('jWeek');
+            } else if (period === 'monthly') {
+                startDate = today.clone().startOf('jMonth');
+            } else if (period === 'history') {
+                intakeData = [];
+                ammoniaData = [];
+                medicationData = [];
+                localStorage.setItem('lpiIntake', JSON.stringify(intakeData));
+                localStorage.setItem('ammoniaData', JSON.stringify(ammoniaData));
+                localStorage.setItem('medicationData', JSON.stringify(medicationData));
+                updateCharts();
+                updateHistory();
+                return;
+            }
+
+            intakeData = intakeData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            ammoniaData = ammoniaData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            medicationData = medicationData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            localStorage.setItem('lpiIntake', JSON.stringify(intakeData));
+            localStorage.setItem('ammoniaData', JSON.stringify(ammoniaData));
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+            updateCharts();
+            updateHistory();
+        }
+
+        // ریست خودکار نمودارها
+        function autoResetCharts() {
+            const today = moment().locale('fa');
+            const currentHour = moment().hour();
+            const isNewWeek = today.day() === 0; // شنبه
+            const isNewMonth = today.date() === 1;
+
+            if (currentHour >= 0) { // بعد از ۱۲ شب
+                resetChart('daily');
+            }
+            if (isNewWeek) {
+                resetChart('weekly');
+            }
+            if (isNewMonth) {
+                resetChart('monthly');
+            }
+        }
+
+        // به‌روزرسانی تاریخچه
+        function updateHistory() {
+            const historyBody = document.getElementById('history-body');
+            historyBody.innerHTML = '';
+            [...intakeData, ...ammoniaData, ...medicationData].sort((a, b) => moment(b.date, 'jYYYY/jMM/jDD').unix() - moment(a.date, 'jYYYY/jMM/jDD').unix()).forEach(item => {
+                const row = document.createElement('tr');
+                let details = '';
+                if (item.type === 'food') {
+                    details = `${item.food}<br>لیزین: ${item.lysine.toFixed(2)} میلی‌گرم<br>آرژینین: ${item.arginine.toFixed(2)} میلی‌گرم<br>اورنیتین: ${item.ornithine.toFixed(2)} میلی‌گرم<br>آمونیاک تقریبی: ${item.estimatedAmmonia.toFixed(1)} میکرومول/لیتر`;
+                } else if (item.type === 'ammonia') {
+                    details = `سطح آمونیاک: ${item.level.toFixed(1)} میکرومول/لیتر`;
+                } else {
+                    details = `سیترولین: ${item.citrulline.toFixed(1)} میلی‌گرم`;
+                    if (item.benzoate > 0) {
+                        details += `<br>سدیم بنزوات: ${item.benzoate.toFixed(1)} میلی‌گرم`;
+                    }
+                }
+                row.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.type === 'food' ? 'ماده غذایی' : item.type === 'ammonia' ? 'آمونیاک' : 'دارو'}</td>
+                    <td>${details}</td>
+                    <td>${item.amount || item.level || item.citrulline || '-'}</td>
+                    <td>${item.condition || '-'}</td>
+                `;
+                historyBody.appendChild(row);
+            });
+        }
+
+        // اضافه یا ویرایش ماده غذایی
+        function addOrUpdateFood() {
+            const name = document.getElementById('new-food-name').value.trim();
+            const lysine = parseFloat(document.getElementById('new-food-lysine').value);
+            const arginine = parseFloat(document.getElementById('new-food-arginine').value);
+            const ornithine = parseFloat(document.getElementById('new-food-ornithine').value);
+            const unit = document.getElementById('new-food-unit').value;
+            const resultDiv = document.getElementById('food-management-result');
+
+            if (!name || isNaN(lysine) || lysine < 0 || isNaN(arginine) || arginine < 0 || isNaN(ornithine) || ornithine < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً نام و مقادیر معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const key = name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+            foodDatabase[key] = { name, lysine, arginine, ornithine, unit };
+            localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
+
+            resultDiv.innerHTML = `<p>ماده غذایی ${name} ${foodDatabase[key].lysine ? 'ویرایش' : 'اضافه'} شد.</p>`;
+            updateFoodTable();
+            updateFoodSelect();
+            document.getElementById('new-food-name').value = '';
+            document.getElementById('new-food-lysine').value = '';
+            document.getElementById('new-food-arginine').value = '';
+            document.getElementById('new-food-ornithine').value = '';
+        }
+
+        // به‌روزرسانی جدول مواد غذایی
+        function updateFoodTable() {
+            const foodTableBody = document.getElementById('food-table-body');
+            foodTableBody.innerHTML = '';
+            for (const key in foodDatabase) {
+                const food = foodDatabase[key];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${food.name}</td>
+                    <td>${food.lysine}</td>
+                    <td>${food.arginine}</td>
+                    <td>${food.ornithine}</td>
+                    <td>${food.unit === 'ml' ? 'میلی‌لیتر' : 'گرم'}</td>
+                    <td>
+                        <button onclick="editFood('${key}')"><span class="material-icons">edit</span>ویرایش</button>
+                        <button onclick="deleteFood('${key}')"><span class="material-icons">delete</span>حذف</button>
+                    </td>
+                `;
+                foodTableBody.appendChild(row);
+            }
+        }
+
+        // ویرایش ماده غذایی
+        function editFood(key) {
+            const food = foodDatabase[key];
+            document.getElementById('new-food-name').value = food.name;
+            document.getElementById('new-food-lysine').value = food.lysine;
+            document.getElementById('new-food-arginine').value = food.arginine;
+            document.getElementById('new-food-ornithine').value = food.ornithine;
+            document.getElementById('new-food-unit').value = food.unit;
+        }
+
+        // حذف ماده غذایی
+        function deleteFood(key) {
+            delete foodDatabase[key];
+            localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
+            updateFoodTable();
+            updateFoodSelect();
+        }
+
+        // تمام صفحه کردن نمودار
+        function toggleFullscreen(chartId) {
+            const container = document.getElementById(chartId);
+            if (!container.classList.contains('chart-fullscreen')) {
+                container.classList.add('chart-fullscreen');
+                const backButton = document.createElement('button');
+                backButton.className = 'back-button';
+                backButton.innerHTML = '<span class="material-icons">fullscreen_exit</span>خروج از تمام صفحه';
+                backButton.onclick = () => {
+                    container.classList.remove('chart-fullscreen');
+                    backButton.remove();
+                    updateCharts();
+                };
+                container.prepend(backButton);
+                updateCharts();
+            }
+        }
+
+        // بارگذاری اولیه
+        window.onload = function() {
+            moment.locale('fa');
+            generateDeviceId();
+            autoResetCharts();
+            updateFoodSelect();
+            updateFoodTable();
+            updateCharts();
+            updateHistory();
+            setInterval(autoResetCharts, 3600000); // چک ریست هر ساعت
+        };
+    </script>
+</body>
+</html>

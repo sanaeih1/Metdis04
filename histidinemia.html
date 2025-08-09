@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت بیماری هیستیدینمی</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jalali-moment@3.3.1/dist/jalali-moment.browser.min.js"></script>
+    <style>
+        @import url('https://v1.fontapi.ir/css/Vazir');
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazir', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff, #e6e9ff);
+            color: #1e2a44;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: #1a3c6d;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            width: 100%;
+        }
+
+        button {
+            padding: 10px;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+            margin-bottom: 15px;
+        }
+
+        .reset-button, .edit-button {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            margin: 5px 0;
+            width: 48%;
+        }
+
+        .chart-container {
+            margin-top: 15px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .chart-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 1000;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-fullscreen canvas {
+            max-width: 100%;
+            max-height: 70%;
+        }
+
+        .chart-fullscreen .back-button {
+            align-self: flex-start;
+        }
+
+        canvas {
+            max-width: 100%;
+            margin: 8px 0;
+        }
+
+        .danger-list {
+            background: #fef2f2;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .danger-list ul {
+            list-style-type: disc;
+            padding-right: 15px;
+        }
+
+        .danger-list li {
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #ecfdf5;
+            font-size: 14px;
+            color: #1a3c6d;
+        }
+
+        .device-id {
+            text-align: center;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 8px;
+            text-align: right;
+            border: 1px solid #d1d5db;
+        }
+
+        .history-table th {
+            background: #e6f3fa;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(135deg, #6ab4ff, #1a73e8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                font-size: 12px;
+            }
+            h1, h2 {
+                font-size: 16px;
+            }
+            button, .tab-button {
+                font-size: 12px;
+                padding: 8px;
+            }
+            .input-group label {
+                font-size: 12px;
+            }
+            .input-group input, .input-group select {
+                font-size: 12px;
+                padding: 8px;
+            }
+            .history-table, .history-table th, .history-table td {
+                font-size: 10px;
+                padding: 6px;
+            }
+            .danger-list li {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-button" onclick="window.location.href='index.html'"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+        <h1><span class="material-icons">healing</span>مدیریت بیماری هیستیدینمی</h1>
+        <p class="device-id">شناسه دستگاه: <span id="device-id"></span></p>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('management')"><span class="material-icons">restaurant_menu</span>مدیریت مصرف</button>
+            <button class="tab-button" onclick="openTab('metabolites')"><span class="material-icons">bloodtype</span>مدیریت متابولیت‌ها</button>
+            <button class="tab-button" onclick="openTab('medication')"><span class="material-icons">medication</span>مدیریت دارو</button>
+            <button class="tab-button" onclick="openTab('history')"><span class="material-icons">history</span>تاریخچه</button>
+            <button class="tab-button" onclick="openTab('food-management')"><span class="material-icons">fastfood</span>مدیریت مواد غذایی</button>
+        </div>
+
+        <div id="management" class="tab-content active">
+            <div class="section">
+                <h2><span class="material-icons">restaurant_menu</span>ثبت مصرف مواد غذایی</h2>
+                <div class="input-group">
+                    <label for="patient-weight"><span class="material-icons">fitness_center</span>وزن بیمار (کیلوگرم):</label>
+                    <input type="number" id="patient-weight" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="food-select"><span class="material-icons">fastfood</span>ماده غذایی:</label>
+                    <select id="food-select"></select>
+                </div>
+                <div class="input-group">
+                    <label for="food-amount"><span class="material-icons">scale</span>مقدار (گرم یا میلی‌لیتر):</label>
+                    <input type="number" id="food-amount" min="0" value="100">
+                </div>
+                <div class="input-group">
+                    <label for="metabolic-condition"><span class="material-icons">healing</span>وضعیت متابولیکی:</label>
+                    <select id="metabolic-condition">
+                        <option value="normal">عادی</option>
+                        <option value="stress">استرس</option>
+                        <option value="infection">عفونت</option>
+                        <option value="fasting">ناشتا</option>
+                    </select>
+                </div>
+                <button onclick="addFoodIntake()"><span class="material-icons">add</span>ثبت مصرف</button>
+                <div class="result" id="food-result"></div>
+
+                <div class="chart-container" id="histidine-chart">
+                    <h2><span class="material-icons">pie_chart</span>مصرف روزانه هیستیدین</h2>
+                    <button onclick="toggleFullscreen('histidine-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="histidineChartDaily"></canvas>
+                </div>
+                <div class="chart-container" id="trend-chart">
+                    <h2><span class="material-icons">bar_chart</span>ترند مصرف هفتگی</h2>
+                    <button onclick="toggleFullscreen('trend-chart')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="nutrientChartTrend"></canvas>
+                </div>
+            </div>
+
+            <div class="section danger-list">
+                <h2><span class="material-icons">warning</span>غذاهای پرخطر و توصیه‌ها برای هیستیدینمی</h2>
+                <ul>
+                    <li><strong>غذاهای پرهیستیدین محدود شوند:</strong> گوشت قرمز، مرغ، ماهی، تخم‌مرغ، لبنیات پرچرب، آجیل‌ها.</li>
+                    <li>رژیم کم‌هیستیدین (20-40 میلی‌گرم/کیلوگرم وزن روزانه) تحت نظر متخصص تغذیه رعایت شود.</li>
+                    <li>از روزه‌داری طولانی اجتناب کنید، چون ممکن است متابولیت‌ها افزایش یابند.</li>
+                    <li>غذاهای کم‌هیستیدین مثل سبزیجات (کدو، خیار)، میوه‌ها (سیب، موز)، و غلات (برنج) در رژیم گنجانده شوند.</li>
+                    <li>در شرایط استرس یا عفونت، مصرف هیستیدین را کاهش دهید و پزشک را مطلع کنید.</li>
+                    <li>ویتامین B6 (پیریدوکسین) در صورت تجویز پزشک مصرف شود.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="metabolites" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">bloodtype</span>مدیریت سطح هیستیدین</h2>
+                <div class="input-group">
+                    <label for="histidine-level"><span class="material-icons">bloodtype</span>سطح هیستیدین پلاسما (میکرومول/لیتر):</label>
+                    <input type="number" id="histidine-level" min="0" step="0.1">
+                </div>
+                <button onclick="addMetaboliteLevel()"><span class="material-icons">add</span>ثبت سطح</button>
+                <div class="result" id="metabolite-result"></div>
+                <div class="chart-container" id="metabolite-chart-trend">
+                    <h2><span class="material-icons">bar_chart</span>ترند هیستیدین</h2>
+                    <button onclick="toggleFullscreen('metabolite-chart-trend')"><span class="material-icons">fullscreen</span>تمام صفحه</button>
+                    <canvas id="metaboliteChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="medication" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">medication</span>مدیریت مصرف دارو</h2>
+                <div class="input-group">
+                    <label for="weight"><span class="material-icons">fitness_center</span>وزن بیمار (کیلوگرم):</label>
+                    <input type="number" id="weight" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="age"><span class="material-icons">cake</span>سن بیمار (سال):</label>
+                    <input type="number" id="age" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="symptom-severity"><span class="material-icons">healing</span>شدت علائم:</label>
+                    <select id="symptom-severity">
+                        <option value="mild">خفیف</option>
+                        <option value="moderate">متوسط</option>
+                        <option value="severe">شدید</option>
+                    </select>
+                </div>
+                <button onclick="calculateMedicationDose()"><span class="material-icons">calculate</span>محاسبه دوز دارو</button>
+                <div class="result" id="medication-result"></div>
+            </div>
+        </div>
+
+        <div id="history" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">history</span>تاریخچه</h2>
+                <div class="history-controls">
+                    <button class="reset-button" onclick="resetChart('daily')"><span class="material-icons">refresh</span>ریست روزانه</button>
+                    <button class="reset-button" onclick="resetChart('weekly')"><span class="material-icons">refresh</span>ریست هفتگی</button>
+                    <button class="reset-button" onclick="resetChart('monthly')"><span class="material-icons">refresh</span>ریست ماهانه</button>
+                    <button class="edit-button" onclick="resetChart('history')"><span class="material-icons">delete</span>ریست تاریخچه</button>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>تاریخ</th>
+                            <th>نوع</th>
+                            <th>جزئیات</th>
+                            <th>مقدار</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="food-management" class="tab-content">
+            <div class="section">
+                <h2><span class="material-icons">fastfood</span>مدیریت مواد غذایی</h2>
+                <div class="input-group">
+                    <label for="new-food-name"><span class="material-icons">label</span>نام ماده غذایی:</label>
+                    <input type="text" id="new-food-name" placeholder="مثال: مرغ پخته">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-histidine"><span class="material-icons">science</span>هیستیدین (میلی‌گرم در 100 گرم):</label>
+                    <input type="number" id="new-food-histidine" min="0" step="0.1" placeholder="مثال: 800">
+                </div>
+                <div class="input-group">
+                    <label for="new-food-unit"><span class="material-icons">scale</span>واحد اندازه‌گیری:</label>
+                    <select id="new-food-unit">
+                        <option value="gram">گرم</option>
+                        <option value="ml">میلی‌لیتر</option>
+                    </select>
+                </div>
+                <button onclick="addOrUpdateFood()"><span class="material-icons">add</span>اضافه/ویرایش ماده غذایی</button>
+                <div class="result" id="food-management-result"></div>
+                <table class="history-table food-table">
+                    <thead>
+                        <tr>
+                            <th>نام</th>
+                            <th>هیستیدین (میلی‌گرم)</th>
+                            <th>واحد</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="food-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let foodDatabase = JSON.parse(localStorage.getItem('foodDatabase')) || {
+            chicken: { name: 'مرغ پخته', histidine: 870, unit: 'gram' },
+            turkey: { name: 'بوقلمون پخته', histidine: 900, unit: 'gram' },
+            egg: { name: 'تخم‌مرغ (1 عدد)', histidine: 150, unit: 'gram' },
+            salmon: { name: 'ماهی سالمون', histidine: 780, unit: 'gram' },
+            beef: { name: 'گوشت گوساله', histidine: 850, unit: 'gram' },
+            milk: { name: 'شیر گاو', histidine: 90, unit: 'ml' },
+            cheese: { name: 'پنیر چدار', histidine: 700, unit: 'gram' },
+            yogurt: { name: 'ماست', histidine: 110, unit: 'gram' },
+            lentil: { name: 'عدس پخته', histidine: 250, unit: 'gram' },
+            soy: { name: 'شیر سویا', histidine: 80, unit: 'ml' },
+            almond: { name: 'بادام', histidine: 600, unit: 'gram' },
+            broccoli: { name: 'بروکلی پخته', histidine: 60, unit: 'gram' },
+            potato: { name: 'سیب‌زمینی پخته', histidine: 40, unit: 'gram' },
+            rice: { name: 'برنج پخته', histidine: 50, unit: 'gram' },
+            bread: { name: 'نان سفید', histidine: 200, unit: 'gram' },
+            apple: { name: 'سیب', histidine: 10, unit: 'gram' },
+            banana: { name: 'موز', histidine: 20, unit: 'gram' },
+            orange: { name: 'پرتقال', histidine: 15, unit: 'gram' },
+            cucumber: { name: 'خیار', histidine: 10, unit: 'gram' },
+            carrot: { name: 'هویج', histidine: 15, unit: 'gram' },
+            spinach: { name: 'اسفناج پخته', histidine: 70, unit: 'gram' },
+            zucchini: { name: 'کدو سبز پخته', histidine: 25, unit: 'gram' },
+            tomato: { name: 'گوجه‌فرنگی', histidine: 15, unit: 'gram' },
+            lettuce: { name: 'کاهو', histidine: 20, unit: 'gram' },
+            green_bean: { name: 'لوبیا سبز پخته', histidine: 40, unit: 'gram' },
+            corn: { name: 'ذرت پخته', histidine: 80, unit: 'gram' },
+            quinoa: { name: 'کینوا پخته', histidine: 100, unit: 'gram' },
+            oats: { name: 'جو دوسر پخته', histidine: 60, unit: 'gram' },
+            pasta: { name: 'پاستا پخته', histidine: 130, unit: 'gram' },
+            chickpea: { name: 'نخود پخته', histidine: 200, unit: 'gram' },
+            tofu: { name: 'توفو', histidine: 180, unit: 'gram' },
+            peanut: { name: 'بادام‌زمینی', histidine: 650, unit: 'gram' },
+            walnut: { name: 'گردو', histidine: 400, unit: 'gram' },
+            cashew: { name: 'بادام هندی', histidine: 450, unit: 'gram' },
+            pork: { name: 'گوشت خوک پخته', histidine: 880, unit: 'gram' },
+            lamb: { name: 'گوشت بره پخته', histidine: 800, unit: 'gram' },
+            shrimp: { name: 'میگو پخته', histidine: 750, unit: 'gram' },
+            tuna: { name: 'ماهی تن پخته', histidine: 900, unit: 'gram' },
+            cottage_cheese: { name: 'پنیر کاتیج', histidine: 300, unit: 'gram' },
+            greek_yogurt: { name: 'ماست یونانی', histidine: 250, unit: 'gram' },
+            kidney_bean: { name: 'لوبیا قرمز پخته', histidine: 200, unit: 'gram' },
+            black_bean: { name: 'لوبیا سیاه پخته', histidine: 210, unit: 'gram' },
+            avocado: { name: 'آووکادو', histidine: 40, unit: 'gram' },
+            mango: { name: 'انبه', histidine: 15, unit: 'gram' },
+            pineapple: { name: 'آناناس', histidine: 10, unit: 'gram' },
+            watermelon: { name: 'هندوانه', histidine: 10, unit: 'gram' },
+            strawberry: { name: 'توت‌فرنگی', histidine: 10, unit: 'gram' },
+            blueberry: { name: 'بلوبری', histidine: 10, unit: 'gram' },
+            grape: { name: 'انگور', histidine: 15, unit: 'gram' },
+            peach: { name: 'هلو', histidine: 15, unit: 'gram' },
+            pear: { name: 'گلابی', histidine: 10, unit: 'gram' },
+            eggplant: { name: 'بادمجان پخته', histidine: 20, unit: 'gram' },
+            mushroom: { name: 'قارچ پخته', histidine: 70, unit: 'gram' },
+            cauliflower: { name: 'گل‌کلم پخته', histidine: 40, unit: 'gram' },
+            cabbage: { name: 'کلم پخته', histidine: 30, unit: 'gram' },
+            bell_pepper: { name: 'فلفل دلمه‌ای', histidine: 20, unit: 'gram' },
+            soy_yogurt: { name: 'ماست سویا', histidine: 90, unit: 'gram' },
+            almond_milk: { name: 'شیر بادام', histidine: 20, unit: 'ml' },
+            rice_noodle: { name: 'نودل برنج پخته', histidine: 40, unit: 'gram' },
+            sweet_potato: { name: 'سیب‌زمینی شیرین پخته', histidine: 50, unit: 'gram' }
+        };
+
+        const metabolicConditions = {
+            normal: { multiplier: 1, name: 'عادی' },
+            stress: { multiplier: 1.2, name: 'استرس' },
+            infection: { multiplier: 1.3, name: 'عفونت' },
+            fasting: { multiplier: 1.5, name: 'ناشتا' }
+        };
+
+        let intakeData = JSON.parse(localStorage.getItem('histidinemiaIntake')) || [];
+        let metaboliteData = JSON.parse(localStorage.getItem('metaboliteData')) || [];
+        let medicationData = JSON.parse(localStorage.getItem('medicationData')) || [];
+
+        let chartInstances = {
+            histidine: null,
+            trend: null,
+            metabolite: null
+        };
+
+        function generateDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'DEVICE-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('deviceId', deviceId);
+            }
+            document.getElementById('device-id').textContent = deviceId;
+        }
+
+        function openTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(button => button.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
+            if (tabId === 'history') updateHistory();
+            if (tabId === 'food-management') updateFoodTable();
+            if (tabId === 'management') {
+                updateFoodSelect();
+                updateCharts();
+            }
+        }
+
+        function updateFoodSelect() {
+            const select = document.getElementById('food-select');
+            select.innerHTML = '<option value="none">انتخاب کنید</option>';
+            for (const key in foodDatabase) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = foodDatabase[key].name;
+                select.appendChild(option);
+            }
+        }
+
+        function addFoodIntake() {
+            const weight = parseFloat(document.getElementById('patient-weight').value);
+            const foodSelect = document.getElementById('food-select').value;
+            const amount = parseFloat(document.getElementById('food-amount').value);
+            const condition = document.getElementById('metabolic-condition').value;
+            const resultDiv = document.getElementById('food-result');
+
+            if (isNaN(weight) || weight <= 0 || foodSelect === 'none' || isNaN(amount) || amount <= 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً وزن، ماده غذایی، و مقدار معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const food = foodDatabase[foodSelect];
+            const multiplier = metabolicConditions[condition].multiplier;
+            const histidineAmount = (food.histidine * amount * multiplier) / (food.unit === 'gram' && foodSelect === 'egg' ? 50 : 100);
+            const maxHistidine = weight * 40; // 40 میلی‌گرم/کیلوگرم
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+
+            intakeData.push({
+                date,
+                type: 'food',
+                food: food.name,
+                amount,
+                histidine: histidineAmount,
+                condition: metabolicConditions[condition].name
+            });
+            localStorage.setItem('histidinemiaIntake', JSON.stringify(intakeData));
+
+            let resultHTML = `<p>مصرف ${amount} ${food.unit === 'ml' ? 'میلی‌لیتر' : 'گرم'} ${food.name} (${metabolicConditions[condition].name}) ثبت شد.<br>هیستیدین: ${histidineAmount.toFixed(2)} میلی‌گرم</p>`;
+            if (histidineAmount > maxHistidine) {
+                resultHTML += `<p style="color: red;">هشدار: هیستیدین مصرفی (${histidineAmount.toFixed(2)} میلی‌گرم) از حد مجاز (${maxHistidine.toFixed(2)} میلی‌گرم) بیشتر است!</p>`;
+            }
+            resultDiv.innerHTML = resultHTML;
+
+            checkWarnings(histidineAmount, maxHistidine);
+            updateCharts();
+            updateHistory();
+        }
+
+        function addMetaboliteLevel() {
+            const histidine = parseFloat(document.getElementById('histidine-level').value);
+            const resultDiv = document.getElementById('metabolite-result');
+
+            if (isNaN(histidine) || histidine < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً مقدار معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+            metaboliteData.push({ date, type: 'metabolite', histidine });
+            localStorage.setItem('metaboliteData', JSON.stringify(metaboliteData));
+
+            resultDiv.innerHTML = `<p>سطح هیستیدین ${histidine.toFixed(1)} میکرومول/لیتر ثبت شد.</p>`;
+            if (histidine > 400) {
+                alert('هشدار: سطح هیستیدین پلاسما از حد مجاز (400 میکرومول/لیتر) بیشتر است! فوراً با پزشک تماس بگیرید.');
+            }
+            updateCharts();
+            updateHistory();
+        }
+
+        function calculateMedicationDose() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const severity = document.getElementById('symptom-severity').value;
+            const resultDiv = document.getElementById('medication-result');
+
+            if (isNaN(weight) || weight <= 0 || isNaN(age) || age < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً اطلاعات معتبر وارد کنید.</p>';
+                return;
+            }
+
+            let b6DosePerKg = 5; // دوز پایه: 5 میلی‌گرم/کیلوگرم
+            if (severity === 'moderate') b6DosePerKg = 7.5;
+            if (severity === 'severe') b6DosePerKg = 10;
+            if (age < 12) b6DosePerKg *= 0.8; // کاهش 20% برای کودکان
+            const b6TotalDose = Math.min(b6DosePerKg * weight, 500); // حداکثر 500 میلی‌گرم
+
+            const date = moment().locale('fa').format('jYYYY/jMM/jDD');
+            medicationData.push({
+                date,
+                type: 'medication',
+                vitaminB6: b6TotalDose,
+                condition: severity === 'mild' ? 'خفیف' : severity === 'moderate' ? 'متوسط' : 'شدید'
+            });
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+
+            let resultHTML = `<p><strong>دوز پیشنهادی ویتامین B6:</strong> ${b6TotalDose.toFixed(1)} میلی‌گرم روزانه</p>`;
+            resultHTML += `<p><strong>توجه:</strong> دوز باید تحت نظر پزشک تنظیم شود.</p>`;
+            if (severity === 'severe') {
+                resultHTML += `<p style="color: red;">هشدار: علائم شدید نیاز به پیگیری پزشکی فوری دارند!</p>`;
+            }
+            resultDiv.innerHTML = resultHTML;
+
+            updateHistory();
+        }
+
+        function checkWarnings(histidineAmount, maxHistidine) {
+            const dailyHistidine = intakeData
+                .filter(item => item.type === 'food' && item.date === moment().locale('fa').format('jYYYY/jMM/jDD'))
+                .reduce((sum, item) => sum + item.histidine, 0);
+
+            let warnings = [];
+            if (dailyHistidine > maxHistidine) warnings.push(`هیستیدین مصرفی (${dailyHistidine.toFixed(2)} میلی‌گرم) از حد مجاز (${maxHistidine.toFixed(2)} میلی‌گرم) بیشتر است!`);
+
+            if (warnings.length > 0) {
+                alert('هشدار:\n' + warnings.join('\n'));
+            }
+        }
+
+        function getNutrientData(type, period, weight) {
+            const today = moment().locale('fa');
+            const labels = ['مصرف‌شده', 'باقیمانده تا حد مجاز'];
+            const maxHistidine = weight * 40; // 40 میلی‌گرم/کیلوگرم
+            let days, startDate;
+
+            if (period === 'daily') {
+                days = 1;
+                startDate = today.clone().startOf('jDay');
+            } else if (period === 'weekly') {
+                days = 7;
+                startDate = today.clone().startOf('jWeek');
+            } else {
+                days = 30;
+                startDate = today.clone().startOf('jMonth');
+            }
+
+            const amount = intakeData
+                .filter(item => item.type === 'food' && moment(item.date, 'jYYYY/jMM/jDD').locale('fa').isSameOrAfter(startDate) && moment(item.date, 'jYYYY/jMM/jDD').locale('fa').isSameOrBefore(today))
+                .reduce((sum, item) => sum + item.histidine, 0);
+
+            return {
+                labels,
+                data: [amount, Math.max(0, maxHistidine * days - amount)]
+            };
+        }
+
+        function getWeeklyTrend() {
+            const today = moment().locale('fa');
+            const labels = [];
+            const histidine = [];
+            const dayNames = ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = moment(today).subtract(i, 'days');
+                const dateStr = date.format('jYYYY/jMM/jDD');
+                const dayName = dayNames[date.day()];
+                labels.push(`${dayName} ${date.format('jD jMMMM')}`);
+                const dailyData = intakeData
+                    .filter(item => item.type === 'food' && item.date === dateStr);
+                histidine.push(dailyData.reduce((sum, item) => sum + item.histidine, 0));
+            }
+            return { labels, histidine };
+        }
+
+        function getMetaboliteData() {
+            const today = moment().locale('fa');
+            const labels = [];
+            const histidine = [];
+            const dayNames = ['شنبه', 'یک‌شنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = moment(today).subtract(i, 'days');
+                const dateStr = date.format('jYYYY/jMM/jDD');
+                const dayName = dayNames[date.day()];
+                labels.push(`${dayName} ${date.format('jD jMMMM')}`);
+                const dailyData = metaboliteData
+                    .filter(item => item.date === dateStr);
+                histidine.push(dailyData.reduce((sum, item) => sum + item.histidine, 0));
+            }
+            return { labels, histidine };
+        }
+
+        function updateCharts() {
+            const chartColor = '#34d399';
+            const weight = parseFloat(document.getElementById('patient-weight').value) || 50; // وزن پیش‌فرض
+            const histidineData = getNutrientData('histidine', 'daily', weight);
+            const trendData = getWeeklyTrend();
+            const metaboliteData = getMetaboliteData();
+
+            if (chartInstances.histidine) chartInstances.histidine.destroy();
+            if (chartInstances.trend) chartInstances.trend.destroy();
+            if (chartInstances.metabolite) chartInstances.metabolite.destroy();
+
+            const histidineCtx = document.getElementById('histidineChartDaily').getContext('2d');
+            chartInstances.histidine = new Chart(histidineCtx, {
+                type: 'pie',
+                data: {
+                    labels: histidineData.labels,
+                    datasets: [{
+                        data: histidineData.data,
+                        backgroundColor: [chartColor, '#e5e7eb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: `مصرف روزانه هیستیدین نسبت به حد مجاز (${(weight * 40).toFixed(2)} میلی‌گرم)` } }
+                }
+            });
+
+            const trendCtx = document.getElementById('nutrientChartTrend').getContext('2d');
+            chartInstances.trend = new Chart(trendCtx, {
+                type: 'bar',
+                data: {
+                    labels: trendData.labels,
+                    datasets: [{
+                        label: 'هیستیدین (میلی‌گرم)',
+                        data: trendData.histidine,
+                        backgroundColor: chartColor
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'ترند مصرف هفتگی هیستیدین' } },
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'میلی‌گرم' } } }
+                }
+            });
+
+            const metaboliteCtx = document.getElementById('metaboliteChart').getContext('2d');
+            chartInstances.metabolite = new Chart(metaboliteCtx, {
+                type: 'line',
+                data: {
+                    labels: metaboliteData.labels,
+                    datasets: [{
+                        label: 'هیستیدین (میکرومول/لیتر)',
+                        data: metaboliteData.histidine,
+                        borderColor: chartColor,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'ترند سطح هیستیدین پلاسما' } },
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'میکرومول/لیتر' } } }
+                }
+            });
+        }
+
+        function resetChart(period) {
+            const today = moment().locale('fa');
+            let startDate;
+            if (period === 'daily') {
+                startDate = today.clone().startOf('jDay');
+            } else if (period === 'weekly') {
+                startDate = today.clone().startOf('jWeek');
+            } else if (period === 'monthly') {
+                startDate = today.clone().startOf('jMonth');
+            } else if (period === 'history') {
+                intakeData = [];
+                metaboliteData = [];
+                medicationData = [];
+                localStorage.setItem('histidinemiaIntake', JSON.stringify(intakeData));
+                localStorage.setItem('metaboliteData', JSON.stringify(metaboliteData));
+                localStorage.setItem('medicationData', JSON.stringify(medicationData));
+                updateCharts();
+                updateHistory();
+                return;
+            }
+
+            intakeData = intakeData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            metaboliteData = metaboliteData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            medicationData = medicationData.filter(item => {
+                const itemDate = moment(item.date, 'jYYYY/jMM/jDD').locale('fa');
+                return itemDate.isBefore(startDate);
+            });
+            localStorage.setItem('histidinemiaIntake', JSON.stringify(intakeData));
+            localStorage.setItem('metaboliteData', JSON.stringify(metaboliteData));
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+            updateCharts();
+            updateHistory();
+        }
+
+        function autoResetCharts() {
+            const today = moment().locale('fa');
+            const currentHour = moment().hour();
+            const isNewWeek = today.day() === 0;
+            const isNewMonth = today.date() === 1;
+
+            if (currentHour >= 0) {
+                resetChart('daily');
+            }
+            if (isNewWeek) {
+                resetChart('weekly');
+            }
+            if (isNewMonth) {
+                resetChart('monthly');
+            }
+        }
+
+        function updateHistory() {
+            const historyBody = document.getElementById('history-body');
+            historyBody.innerHTML = '';
+            [...intakeData, ...metaboliteData, ...medicationData].sort((a, b) => moment(b.date, 'jYYYY/jMM/jDD').unix() - moment(a.date, 'jYYYY/jMM/jDD').unix()).forEach(item => {
+                const row = document.createElement('tr');
+                let details = '';
+                if (item.type === 'food') {
+                    details = `${item.food}<br>هیستیدین: ${item.histidine.toFixed(2)} میلی‌گرم`;
+                } else if (item.type === 'metabolite') {
+                    details = `هیستیدین: ${item.histidine.toFixed(1)} میکرومول/لیتر`;
+                } else {
+                    details = `ویتامین B6: ${item.vitaminB6.toFixed(1)} میلی‌گرم`;
+                }
+                row.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.type === 'food' ? 'ماده غذایی' : item.type === 'metabolite' ? 'متابولیت' : 'دارو'}</td>
+                    <td>${details}</td>
+                    <td>${item.amount || item.histidine || item.vitaminB6 || '-'}</td>
+                    <td>${item.condition || '-'}</td>
+                `;
+                historyBody.appendChild(row);
+            });
+        }
+
+        function addOrUpdateFood() {
+            const name = document.getElementById('new-food-name').value.trim();
+            const histidine = parseFloat(document.getElementById('new-food-histidine').value);
+            const unit = document.getElementById('new-food-unit').value;
+            const resultDiv = document.getElementById('food-management-result');
+
+            if (!name || isNaN(histidine) || histidine < 0) {
+                resultDiv.innerHTML = '<p style="color: red;">لطفاً نام و مقادیر معتبر وارد کنید.</p>';
+                return;
+            }
+
+            const key = name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+            foodDatabase[key] = { name, histidine, unit };
+            localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
+
+            resultDiv.innerHTML = `<p>ماده غذایی ${name} ${foodDatabase[key].histidine ? 'ویرایش' : 'اضافه'} شد.</p>`;
+            updateFoodTable();
+            updateFoodSelect();
+            document.getElementById('new-food-name').value = '';
+            document.getElementById('new-food-histidine').value = '';
+        }
+
+        function updateFoodTable() {
+            const foodTableBody = document.getElementById('food-table-body');
+            foodTableBody.innerHTML = '';
+            for (const key in foodDatabase) {
+                const food = foodDatabase[key];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${food.name}</td>
+                    <td>${food.histidine}</td>
+                    <td>${food.unit === 'ml' ? 'میلی‌لیتر' : 'گرم'}</td>
+                    <td>
+                        <button onclick="editFood('${key}')"><span class="material-icons">edit</span>ویرایش</button>
+                        <button onclick="deleteFood('${key}')"><span class="material-icons">delete</span>حذف</button>
+                    </td>
+                `;
+                foodTableBody.appendChild(row);
+            }
+        }
+
+        function editFood(key) {
+            const food = foodDatabase[key];
+            document.getElementById('new-food-name').value = food.name;
+            document.getElementById('new-food-histidine').value = food.histidine;
+            document.getElementById('new-food-unit').value = food.unit;
+        }
+
+        function deleteFood(key) {
+            delete foodDatabase[key];
+            localStorage.setItem('foodDatabase', JSON.stringify(foodDatabase));
+            updateFoodTable();
+            updateFoodSelect();
+        }
+
+        function toggleFullscreen(chartId) {
+            const container = document.getElementById(chartId);
+            if (!container.classList.contains('chart-fullscreen')) {
+                container.classList.add('chart-fullscreen');
+                const backButton = document.createElement('button');
+                backButton.className = 'back-button';
+                backButton.innerHTML = '<span class="material-icons">fullscreen_exit</span>خروج از تمام صفحه';
+                backButton.onclick = () => {
+                    container.classList.remove('chart-fullscreen');
+                    backButton.remove();
+                    updateCharts();
+                };
+                container.prepend(backButton);
+                updateCharts();
+            }
+        }
+
+        window.onload = function() {
+            moment.locale('fa');
+            generateDeviceId();
+            autoResetCharts();
+            updateFoodSelect();
+            updateFoodTable();
+            updateCharts();
+            updateHistory();
+            setInterval(autoResetCharts, 3600000);
+        };
+    </script>
+</body>
+</html>

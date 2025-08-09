@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اپلیکیشن مدیریت بیماری‌های متابولیسم اسیدهای آمینه</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://v1.fontapi.ir/css/Vazir');
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazir', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0e7ff, #f0f2f5);
+            color: #2c3e50;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #1a3c6d;
+            font-weight: 700;
+        }
+
+        header #user-id {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #6ab4ff, #1a73e8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .sub-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .sub-tab-button {
+            padding: 10px;
+            background: linear-gradient(135deg, #2ed573, #1abc9c);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sub-tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .fullscreen-content {
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+        }
+
+        .disease-fullscreen-content {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+            border-radius: 0;
+            transition: background 0.3s;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b, #d63031);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.2s;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+        }
+
+        iframe {
+            border: none;
+            width: 100%;
+            height: calc(100% - 60px);
+            border-radius: 10px;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #ecf0f1;
+        }
+
+        body.dark .container {
+            background: #2d3748;
+        }
+
+        body.dark .fullscreen-content {
+            background: #2d3748;
+        }
+
+        #management .fullscreen-content {
+            background: #e6f3fa;
+        }
+
+        body.dark #management .fullscreen-content {
+            background: #2b4a6a;
+        }
+
+        #education .fullscreen-content {
+            background: #e6fffa;
+        }
+
+        body.dark #education .fullscreen-content {
+            background: #2b6a5e;
+        }
+
+        #app-guide .fullscreen-content {
+            background: #f0e6ff;
+        }
+
+        body.dark #app-guide .fullscreen-content {
+            background: #4a3c6d;
+        }
+
+        #contact .fullscreen-content {
+            background: #ffe6e6;
+        }
+
+        body.dark #contact .fullscreen-content {
+            background: #6a2b2b;
+        }
+
+        #centers .fullscreen-content {
+            background: #e6ffe6;
+        }
+
+        body.dark #centers .fullscreen-content {
+            background: #2b6a2b;
+        }
+
+        #about .fullscreen-content {
+            background: #fff0e6;
+        }
+
+        body.dark #about .fullscreen-content {
+            background: #6a4a2b;
+        }
+
+        #settings .fullscreen-content {
+            background: #f0f0f5;
+        }
+
+        body.dark #settings .fullscreen-content {
+            background: #3c3c4a;
+        }
+
+        #settings select, #settings input {
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h2 {
+            color: #1a3c6d;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        p {
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #d63031;
+            font-size: 16px;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+        <header>
+            <h1>مدیریت بیماری‌های متابولیسم اسیدهای آمینه</h1>
+            <p id="user-id">شناسه کاربری: <span id="unique-id"></span></p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('management')"><span class="material-icons">medical_services</span>مدیریت بیماری‌ها</button>
+            <button class="tab-button" onclick="openTab('education')"><span class="material-icons">school</span>آموزش‌ها</button>
+            <button class="tab-button" onclick="openTab('app-guide')"><span class="material-icons">video_library</span>آموزش اپلیکیشن</button>
+            <button class="tab-button" onclick="openTab('contact')"><span class="material-icons">contact_support</span>ارتباط با تیم درمانی</button>
+            <button class="tab-button" onclick="openTab('centers')"><span class="material-icons">local_hospital</span>لیست مراکز درمانی</button>
+            <button class="tab-button" onclick="openTab('about')"><span class="material-icons">info</span>درباره ما</button>
+            <button class="tab-button" onclick="openTab('settings')"><span class="material-icons">settings</span>تنظیمات</button>
+        </div>
+
+        <div id="management" class="tab-content">
+            <div class="fullscreen-content" id="management-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>مدیریت بیماری‌ها</h2>
+                <div class="sub-tabs">
+                    <button class="sub-tab-button" onclick="openSubTab('pku')"><span class="material-icons">healing</span>فنیل‌کتونوری (PKU)</button>
+                    <button class="sub-tab-button" onclick="openSubTab('msud')"><span class="material-icons">healing</span>بیماری ادرار شربت افرا (MSUD)</button>
+                    <button class="sub-tab-button" onclick="openSubTab('homocystinuria')"><span class="material-icons">healing</span>هموسیستینوری</button>
+                    <button class="sub-tab-button" onclick="openSubTab('tyrosinemia')"><span class="material-icons">healing</span>تیروزینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('alkaptonuria')"><span class="material-icons">healing</span>آلاکتونوریا</button>
+                    <button class="sub-tab-button" onclick="openSubTab('urea-cycle')"><span class="material-icons">healing</span>اختلالات چرخه اوره</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hypertryptophanemia')"><span class="material-icons">healing</span>هیپرترپتوفانمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('isovaleric-acidemia')"><span class="material-icons">healing</span>ایزووالریک اسیدمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('propionic-acidemia')"><span class="material-icons">healing</span>پروپیونیک اسیدمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('methylmalonic-acidemia')"><span class="material-icons">healing</span>متیل‌مالونیک اسیدمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('cystinuria')"><span class="material-icons">healing</span>سیستینوری</button>
+                    <button class="sub-tab-button" onclick="openSubTab('cystathionuria')"><span class="material-icons">healing</span>سیستاتیونوری</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hypermethioninemia')"><span class="material-icons">healing</span>هیپرمتیونینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hyperglycinemia')"><span class="material-icons">healing</span>هیپرگلیسینمی غیرکتونی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hyperlysinemia')"><span class="material-icons">healing</span>هیپرلیزینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hyperprolinemia')"><span class="material-icons">healing</span>هیپرپرولینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('histidinemia')"><span class="material-icons">healing</span>هیستیدینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hyperornithinemia')"><span class="material-icons">healing</span>هیپراورنیتینمی</button>
+                    <button class="sub-tab-button" onclick="openSubTab('hartnup')"><span class="material-icons">healing</span>بیماری هارتنوپ</button>
+                    <button class="sub-tab-button" onclick="openSubTab('lysinuric')"><span class="material-icons">healing</span>لیزینوریک پروتئین عدم تحمل</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="education" class="tab-content">
+            <div class="fullscreen-content" id="education-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>آموزش‌ها</h2>
+                <p><strong>فنیل‌کتونوری (PKU):</strong> مدیریت شامل رژیم غذایی دقیق و پایش مداوم است. آموزش به والدین برای شناسایی غذاهای کم‌فنیل‌آلانین ضروری است.</p>
+                <p><strong>MSUD:</strong> آموزش در مورد رژیم غذایی محدود و علائم بحران متابولیک (مانند بوی شربت افرا در ادرار).</p>
+                <p><strong>هموسیستینوری:</strong> آموزش در مورد اهمیت مکمل‌های ویتامینی و پایش عوارض چشمی و قلبی.</p>
+                <p><strong>تیروزینمی:</strong> آموزش در مورد مصرف نیتیزینون و پایش کبدی برای جلوگیری از سرطان کبد.</p>
+                <p><strong>آلاکتونوریا:</strong> آموزش برای مدیریت علائم آرتریت و مراقبت‌های پوستی.</p>
+                <p><strong>اختلالات چرخه اوره:</strong> آموزش برای شناسایی علائم تجمع آمونیاک و مدیریت رژیم غذایی.</p>
+                <p><strong>هیپرترپتوفانمی:</strong> آموزش برای پایش علائم عصبی و رژیم غذایی مناسب.</p>
+                <p><strong>ایزووالریک اسیدمی:</strong> آموزش در مورد مدیریت رژیم غذایی و جلوگیری از بحران‌های متابولیک.</p>
+                <p><strong>پروپیونیک اسیدمی:</strong> آموزش برای رژیم کم‌پروتئین و استفاده از مکمل‌ها.</p>
+                <p><strong>متیل‌مالونیک اسیدمی:</strong> آموزش در مورد مکمل‌های B12 و مدیریت متابولیک.</p>
+                <p><strong>سیستینوری:</strong> آموزش برای افزایش مصرف مایعات و داروهای کاهش‌دهنده سیستین.</p>
+                <p><strong>سیستاتیونوری:</strong> آموزش برای رژیم غذایی و پایش دوره‌ای.</p>
+                <p><strong>هیپرمتیونینمی:</strong> آموزش برای رژیم کم‌متیونین و پایش کبدی.</p>
+                <p><strong>هیپرگلیسینمی غیرکتونی:</strong> آموزش برای مدیریت علائم عصبی و رژیم غذایی.</p>
+                <p><strong>هیپرلیزینمی:</strong> آموزش برای پایش علائم و رژیم غذایی مناسب.</p>
+                <p><strong>هیپرپرولینمی:</strong> آموزش برای پایش عصبی و رژیم غذایی.</p>
+                <p><strong>هیستیدینمی:</strong> آموزش برای رژیم غذایی و پایش دوره‌ای.</p>
+                <p><strong>هیپراورنیتینمی:</strong> آموزش برای پایش چشمی و رژیم غذایی.</p>
+                <p><strong>هارتنوپ:</strong> آموزش برای مصرف مکمل‌های نیکوتینامید و رژیم غذایی.</p>
+                <p><strong>لیزینوریک پروتئین عدم تحمل:</strong> آموزش برای رژیم غذایی و مکمل‌های سیترولین.</p>
+            </div>
+        </div>
+
+        <div id="app-guide" class="tab-content">
+            <div class="fullscreen-content" id="app-guide-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>آموزش اپلیکیشن</h2>
+                <p>برای یادگیری نحوه استفاده از اپلیکیشن، ویدئوی زیر را تماشا کنید:</p>
+                <iframe src="https://www.aparat.com/video/video/embed/videohash/123456/vt/frame" allowfullscreen="true"></iframe>
+            </div>
+        </div>
+
+        <div id="contact" class="tab-content">
+            <div class="fullscreen-content" id="contact-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>ارتباط با تیم درمانی</h2>
+                <p>تماس با تیم درمانی از طریق ایمیل: <a href="mailto:support@healthteam.com">support@healthteam.com</a></p>
+                <p>شماره تماس: 021-12345678</p>
+            </div>
+        </div>
+
+        <div id="centers" class="tab-content">
+            <div class="fullscreen-content" id="centers-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>لیست مراکز درمانی</h2>
+                <p>مرکز درمانی تهران: خیابان ولیعصر، بیمارستان تخصصی متابولیسم</p>
+                <p>مرکز درمانی شیراز: بلوار چمران، کلینیک بیماری‌های نادر</p>
+                <p>مرکز درمانی مشهد: خیابان احمدآباد، بیمارستان رضوی</p>
+            </div>
+        </div>
+
+        <div id="about" class="tab-content">
+            <div class="fullscreen-content" id="about-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>درباره ما</h2>
+                <p>ما تیمی از متخصصان متابولیسم هستیم که به ارائه اطلاعات و ابزارهای مدیریت بیماری‌های متابولیک اختصاص داریم.</p>
+            </div>
+        </div>
+
+        <div id="settings" class="tab-content">
+            <div class="fullscreen-content" id="settings-content">
+                <button class="back-button" onclick="backToMain()"><span class="material-icons">arrow_back</span>بازگشت به صفحه اصلی</button>
+                <h2>تنظیمات</h2>
+                <label for="theme">تم ظاهری:</label>
+                <select id="theme" onchange="changeTheme()">
+                    <option value="light">روشن</option>
+                    <option value="dark">تیره</option>
+                </select><br>
+                <label for="main-tab-color">رنگ تب‌های اصلی:</label>
+                <input type="color" id="main-tab-color" onchange="changeMainTabColor()"><br>
+                <label for="sub-tab-color">رنگ تب‌های بیماری‌ها:</label>
+                <input type="color" id="sub-tab-color" onchange="changeSubTabColor()"><br>
+                <label for="back-button-color">رنگ دکمه بازگشت:</label>
+                <input type="color" id="back-button-color" onchange="changeBackButtonColor()"><br>
+                <label for="font-size">اندازه فونت:</label>
+                <select id="font-size" onchange="changeFontSize()">
+                    <option value="14px">کوچک</option>
+                    <option value="16px">متوسط</option>
+                    <option value="18px">بزرگ</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="disease-content" class="tab-content">
+            <div class="disease-fullscreen-content" id="disease-display">
+                <button class="back-button" onclick="backToManagement()"><span class="material-icons">arrow_back</span>بازگشت به مدیریت بیماری‌ها</button>
+                <iframe id="disease-iframe" src=""></iframe>
+                <p class="error-message" id="error-message" style="display: none;">
+                    خطا در بارگذاری محتوای بیماری!<br>
+                    علت احتمالی:
+                    <ul>
+                        <li>فایل <span id="error-file"></span> در مخزن وجود ندارد</li>
+                        <li>مشکل اتصال به اینترنت</li>
+                        <li>محدودیت‌های امنیتی مرورگر</li>
+                    </ul>
+                    لطفاً بعداً تلاش کنید یا با پشتیبانی تماس بگیرید.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateUniqueId() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'USER-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            document.getElementById('unique-id').textContent = userId;
+        }
+
+        function openTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(button => button.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
+            document.getElementById('main-container').classList.remove('hidden');
+            document.getElementById('disease-content').classList.remove('active');
+            document.getElementById('disease-display').classList.add('hidden');
+        }
+
+        function openSubTab(diseaseId) {
+            const iframe = document.getElementById('disease-iframe');
+            const errorMessage = document.getElementById('error-message');
+            const errorFile = document.getElementById('error-file');
+            const diseaseUrl = `https://sanaeih1.github.io/Metdis04/${diseaseId}.html`;
+            // جایگزین با پروکسی CORS (در صورت نیاز):
+            // const diseaseUrl = `https://cors-anywhere.herokuapp.com/https://raw.githubusercontent.com/sanaeih1/Metdis04/main/${diseaseId}.html`;
+
+            iframe.src = diseaseUrl;
+            errorFile.textContent = `${diseaseId}.html`;
+            document.getElementById('main-container').classList.add('hidden');
+            document.getElementById('disease-content').classList.add('active');
+            document.getElementById('disease-display').classList.remove('hidden');
+            errorMessage.style.display = 'none';
+
+            iframe.onerror = function() {
+                errorMessage.style.display = 'block';
+                iframe.style.display = 'none';
+            };
+            iframe.onload = function() {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    if (!iframeDoc || iframeDoc.body.innerHTML.trim() === '') {
+                        errorMessage.style.display = 'block';
+                        iframe.style.display = 'none';
+                    } else {
+                        iframe.style.display = 'block';
+                        errorMessage.style.display = 'none';
+                    }
+                } catch (e) {
+                    errorMessage.style.display = 'block';
+                    iframe.style.display = 'none';
+                }
+            };
+        }
+
+        function backToMain() {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            document.getElementById('main-container').classList.remove('hidden');
+            document.getElementById('disease-display').classList.add('hidden');
+        }
+
+        function backToManagement() {
+            document.getElementById('disease-content').classList.remove('active');
+            document.getElementById('disease-display').classList.add('hidden');
+            document.getElementById('main-container').classList.remove('hidden');
+            document.getElementById('management').classList.add('active');
+        }
+
+        function changeTheme() {
+            const theme = document.getElementById('theme').value;
+            document.body.className = theme === 'dark' ? 'dark' : '';
+            localStorage.setItem('theme', theme);
+        }
+
+        function changeFontSize() {
+            const fontSize = document.getElementById('font-size').value;
+            document.body.style.fontSize = fontSize;
+            localStorage.setItem('fontSize', fontSize);
+        }
+
+        function changeMainTabColor() {
+            const color = document.getElementById('main-tab-color').value;
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => {
+                button.style.background = `linear-gradient(135deg, ${color}, ${adjustColor(color, -20)})`;
+            });
+            localStorage.setItem('mainTabColor', color);
+        }
+
+        function changeSubTabColor() {
+            const color = document.getElementById('sub-tab-color').value;
+            const buttons = document.querySelectorAll('.sub-tab-button');
+            buttons.forEach(button => {
+                button.style.background = `linear-gradient(135deg, ${color}, ${adjustColor(color, -20)})`;
+            });
+            localStorage.setItem('subTabColor', color);
+        }
+
+        function changeBackButtonColor() {
+            const color = document.getElementById('back-button-color').value;
+            const buttons = document.querySelectorAll('.back-button');
+            buttons.forEach(button => {
+                button.style.background = `linear-gradient(135deg, ${color}, ${adjustColor(color, -20)})`;
+            });
+            localStorage.setItem('backButtonColor', color);
+        }
+
+        function adjustColor(color, amount) {
+            let usePound = false;
+            if (color[0] === '#') {
+                color = color.slice(1);
+                usePound = true;
+            }
+            const num = parseInt(color, 16);
+            let r = (num >> 16) + amount;
+            let g = ((num >> 8) & 0x00FF) + amount;
+            let b = (num & 0x0000FF) + amount;
+            r = Math.max(Math.min(255, r), 0);
+            g = Math.max(Math.min(255, g), 0);
+            b = Math.max(Math.min(255, b), 0);
+            const newColor = (r << 16) | (g << 8) | b;
+            return (usePound ? '#' : '') + newColor.toString(16).padStart(6, '0');
+        }
+
+        window.onload = function() {
+            generateUniqueId();
+            const savedTheme = localStorage.getItem('theme');
+            const savedFontSize = localStorage.getItem('fontSize');
+            const savedMainTabColor = localStorage.getItem('mainTabColor');
+            const savedSubTabColor = localStorage.getItem('subTabColor');
+            const savedBackButtonColor = localStorage.getItem('backButtonColor');
+            if (savedTheme) {
+                document.getElementById('theme').value = savedTheme;
+                changeTheme();
+            }
+            if (savedFontSize) {
+                document.getElementById('font-size').value = savedFontSize;
+                changeFontSize();
+            }
+            if (savedMainTabColor) {
+                document.getElementById('main-tab-color').value = savedMainTabColor;
+                changeMainTabColor();
+            }
+            if (savedSubTabColor) {
+                document.getElementById('sub-tab-color').value = savedSubTabColor;
+                changeSubTabColor();
+            }
+            if (savedBackButtonColor) {
+                document.getElementById('back-button-color').value = savedBackButtonColor;
+                changeBackButtonColor();
+            }
+        };
+    </script>
+</body>
+</html>
